@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contagem Regressiva</title>
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #fff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      display: grid;
+      place-items: center;
+      user-select: none;
+      overflow: hidden;
+    }
+    .timer {
+      font-weight: 700;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-size: clamp(48px, 12vw, 160px);
+      text-shadow: 0 0 18px rgba(255,255,255,0.08);
+      animation: pulse 2.6s ease-in-out infinite, flicker 6s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .85; } }
+    @keyframes flicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.6; }
+    }
+  </style>
+</head>
+<body>
+  <div id="t" class="timer">00:00:00:00</div>
+
+  <script>
+    const target = new Date('2026-04-05T00:00:00-03:00').getTime();
+
+    function pad(n){ return String(n).padStart(2, '0'); }
+
+    function tick(){
+      const now = Date.now();
+      let diff = target - now;
+
+      if (diff <= 0) {
+        document.getElementById('t').textContent = '00:00:00:00';
+        return;
+      }
+
+      const days  = Math.floor(diff / (1000 * 60 * 60 * 24));
+      diff       -= days * (1000 * 60 * 60 * 24);
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      diff       -= hours * (1000 * 60 * 60);
+      const mins  = Math.floor(diff / (1000 * 60));
+      diff       -= mins * (1000 * 60);
+      const secs  = Math.floor(diff / 1000);
+
+      document.getElementById('t').textContent = `${pad(days)}:${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+    document.addEventListener('click', () => {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+    }, { once: true });
+  </script>
+</body>
+</html>
